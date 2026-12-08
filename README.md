@@ -1,278 +1,209 @@
-# Urbanization and Soil Nematode Community Analysis
+# NASI v3 — Nematode Anthropogenic Stress Index
 
-**Analysis code repository for:** *Urbanization acts as an environmental filter reshaping soil nematode traits, functional diversity, and food-web structure*
+A reference-condition, auditable and sensitivity-tested composite index that converts nematode community indicators into a 0–100 **anthropogenic stress score** (higher = greater hypothesised stress), with uncertainty estimates, validation statistics and linear gauge charts.
 
-This repository is intended to provide the R and Python workflows used to analyse soil nematode communities along an urbanization gradient in Aligarh, Uttar Pradesh, India. The workflow covers community abundance and composition, trophic and colonizer–persister (c–p) structure, taxonomic and functional diversity, nematode-based ecological indices, soil-health assessment, multivariate community analyses, and the Nematode Anthropogenic Stress Index (NASI).
-
-> **Repository status:** This README defines the project scope and a reproducible folder structure. Add the final analysis scripts, input-data templates, package lockfiles, and any shareable datasets before describing the repository as a fully executable reproduction package. The manuscript alone does not provide the raw data or every computational parameter required to reconstruct all indices exactly.
+> **Status:** provisional / exploratory research code. NASI is not a validated universal standard. Read the [Limitations](#limitations) before interpreting results.
 
 ---
 
-## Study overview
+## Table of contents
 
-The study investigates how urbanization structures belowground nematode communities and soil food-web properties across four habitat categories in Aligarh, India:
-
-1. **Natural** – sites with minimal human disturbance.
-2. **Peri-urban** – mixed agricultural and urban land use.
-3. **Residential** – moderately urbanized sites with fragmented green spaces.
-4. **Urban Core** – highly developed sites dominated by buildings, roads, and other impervious surfaces.
-
-Two independent transects were established within each habitat category. Soil was collected from the upper 0–10 cm layer. Five subsamples were combined into a composite sample at each sampling location. Nematodes were extracted from 100 g of fresh soil, identified to the lowest possible taxonomic level, and classified by feeding habit and colonizer–persister strategy.
-
-Urbanization was characterized using vegetation cover, impervious surface cover, and the Normalized Difference Vegetation Index (NDVI). The measured soil and environmental variables described in the manuscript include soil moisture, pH, bulk density, soil temperature, soil organic carbon, and total nitrogen.
-
-## Research objectives
-
-The analysis addresses four main questions:
-
-- Does increasing urbanization change nematode abundance, taxonomic diversity, and community composition?
-- Does urbanization alter trophic structure, functional guilds, and c–p life-history composition?
-- How do functional diversity and nematode-based ecological indices respond across the urbanization gradient?
-- How are nematode communities and ecological indices associated with vegetation cover, NDVI, impervious surface cover, and soil properties?
-
-## Analytical workflow
-
-The analyses documented in the manuscript are grouped into the following modules.
-
-### 1. Data preparation and community summaries
-
-- Import and validate sample metadata, environmental variables, genus-level abundance data, and nematode trait assignments.
-- Harmonize sample identifiers and habitat labels across input tables.
-- Summarize total nematode abundance and relative abundance by taxonomic, trophic, family, and c–p groups.
-- Retain the sample-to-transect and sample-to-urbanization metadata for all downstream analyses.
-
-### 2. Trophic groups, c–p classes, and functional guilds
-
-Nematodes are assigned to the feeding groups described in the manuscript: bacterivores, fungivores, plant parasites, omnivores, and predators. Taxa are also assigned to colonizer–persister classes (cp1–cp5). Feeding-habit and c–p assignments are combined to derive functional guilds.
-
-### 3. Taxonomic and functional diversity
-
-Taxonomic diversity metrics:
-
-- Species/taxon richness
-- Shannon diversity
-- Pielou's evenness
-
-Functional diversity metrics:
-
-- Functional Richness (FRic)
-- Functional Evenness (FEve)
-- Functional Divergence (FDiv)
-- Rao's quadratic entropy (RaoQ)
-
-The taxonomic resolution, trait matrix, trait coding, distance measure, and any standardization used for functional diversity must be documented in the final scripts and input metadata. These implementation details are not fully specified in the manuscript text.
-
-### 4. Nematode-based ecological indices
-
-The manuscript describes calculation of the following indices:
-
-- Maturity Index (MI)
-- Plant-Parasitic Index (PPI)
-- Enrichment Index (EI)
-- Structure Index (SI)
-- Basal Index (BI)
-- Trophic Diversity Index (TDI)
-- Community-weighted mean of c–p values (CWMcp), used in the NASI workflow
-
-Index calculations should follow the cited nematode ecological frameworks and the exact taxon-to-feeding-group and taxon-to-c–p assignments used in the study. The final repository should include the relevant trait lookup tables and explicitly document any index-specific exclusions or weighting rules.
-
-### 5. Nematode Soil Health index (NSH)
-
-The Nematode Soil Health (NSH) index is described as a composite score based on six components: MI, PPI, EI, SI, BI, and total nematode abundance. Each component receives a score from 1 to 5. The six scores are summed (raw range: 6–30) and normalized to a 1–5 scale.
-
-**Important:** The manuscript does not provide the complete numerical class boundaries or direction-specific scoring table for every component. The repository must include the actual scoring thresholds used in the analysis (for example, in `metadata/NSH_scoring_rules.csv`). Do not infer or invent these thresholds from the reported NSH results.
-
-### 6. Nematode Anthropogenic Stress Index (NASI)
-
-NASI is described as a PCA-derived composite index based on five directionally aligned biological indicators:
-
-- MI – inverted before integration
-- SI – inverted before integration
-- RaoQ – inverted before integration
-- CWMcp – inverted before integration
-- BI – retained in its original direction
-
-PCA is applied to the aligned indicators, and the first principal component (PC1) is used as the latent biological gradient. The PC1-based score is then rescaled to 0–100, with higher NASI values representing greater urban-induced stress.
-
-The manuscript also describes a separate Random Forest regression analysis to structurally validate the biological gradient against impervious surface cover (`Imperv`). The model includes the biological indicators and NDVI as predictors, and permutation feature importance is used to assess the contribution of the predictors. Model performance/stability is assessed using adaptive five-fold cross-validation, out-of-bag (OOB) R², and leave-one-out (LOO) cross-validation.
-
-**Interpretation note:** NASI construction (PCA/PC1 and rescaling) and Random Forest validation/feature-importance analysis are separate analytical steps in the Methods. The Random Forest should not be described as directly calculating the PCA-based NASI unless the final analysis code implements a different, explicitly documented procedure. PCA sign orientation and the precise 0–100 rescaling formula should be stated in the code because they are not fully specified in the manuscript text.
-
-### 7. Univariate statistics
-
-The statistical workflow described in the manuscript includes:
-
-- Shapiro–Wilk tests on model residuals to assess normality.
-- Residual diagnostics to assess homogeneity of variance.
-- Two-way ANOVA with Urbanization, Transect, and their interaction as fixed factors.
-- Partial eta-squared (ηp²) as the ANOVA effect-size measure.
-- Duncan's Multiple Range Test for comparisons among urbanization categories (P < 0.05).
-- Pairwise independent-samples t-tests for transect comparisons, with Holm-adjusted P-values.
-- Descriptive summaries reported as mean ± standard error (SE).
-
-### 8. Correlation analysis
-
-Pairwise Pearson correlation coefficients (r) and corresponding P-values are calculated among ecological indices and environmental variables. The manuscript specifies that the correlation matrix is generated in Python using **SciPy** and **Matplotlib**, with a dual-panel presentation, color-scaled ellipses, and significance annotations (`***`, `**`, `*`, and `ns`).
-
-### 9. Community composition and constrained ordination
-
-Genus-level abundance data are used to calculate Bray–Curtis dissimilarities. The multivariate workflow includes:
-
-- Principal Coordinates Analysis (PCoA).
-- Non-metric Multidimensional Scaling (NMDS) using `vegan::metaMDS()` with `k = 3` and `trymax = 50`; the first two axes are displayed and 95% confidence ellipses are added using `ordiellipse()`.
-- PERMANOVA using `vegan::adonis2()` with 999 permutations to test differences among urbanization categories.
-- PERMDISP using `vegan::betadisper()` to assess homogeneity of multivariate dispersion.
-- Canonical Correspondence Analysis (CCA) to relate nematode genera to environmental variables, with permutation tests (999 permutations) for constrained axes and environmental predictors.
-
-The manuscript reports Wisconsin transformation for the NMDS visualization. The exact transformation and distance settings should be preserved in the executable script and recorded in its output.
-
-### 10. Figures and tables
-
-The repository is intended to generate the figures and supporting tables associated with the manuscript, including:
-
-- Total nematode abundance across the four habitat categories.
-- Correlation matrix of environmental variables and ecological indices.
-- Family-level and c–p community composition.
-- Taxonomic diversity metrics.
-- Functional diversity metrics.
-- Nematode-based ecological indices.
-- PCoA and NMDS ordinations.
-- NSH and NASI comparisons across the urbanization gradient.
-- Supporting CCA and diagnostic outputs, where applicable.
+- [Key features](#key-features)
+- [How the index works](#how-the-index-works)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Input data](#input-data)
+- [Command-line options](#command-line-options)
+- [Outputs](#outputs)
+- [Applying a saved calibration to new data](#applying-a-saved-calibration-to-new-data)
+- [Interpreting the results](#interpreting-the-results)
+- [Testing](#testing)
+- [Limitations](#limitations)
+- [Citation](#citation)
+- [License](#license)
 
 ---
 
-## Recommended repository structure
+## Key features
 
-The following is a recommended layout. File names can be adjusted to match the final scripts, but the order should remain explicit and reproducible.
+- **Reference-condition scoring.** Each indicator is scored relative to reference sites (default: `Urbanization == Natural`) instead of the whole dataset. Reference samples are scored leave-one-out.
+- **Three scoring methods:** `reference_z` (default), `percentile`, `bounded`.
+- **Two index versions:**
+  - `NASI_Core`: maturity (MI 2–5) + food-web structure (SI).
+  - `NASI_Extended`: Core + functional domain (FDiv or RaoQ) + optional extra domains.
+- **Five stress classes** (reference-like → severe) with bootstrap class confidence.
+- **Uncertainty:** stratified reference bootstrap and leave-one-transect-out (LOTO) rank stability.
+- **Sensitivity analysis:** alternative scoring methods, reference definitions, maturity indicators, domain weights, functional-indicator direction, drop-one-domain.
+- **Validation statistics:** Kruskal–Wallis, Jonckheere–Terpstra trend, pairwise Mann–Whitney with Cliff's δ, AUC/ROC, Spearman with Imperv/NDVI (bootstrap CI, partial ρ given transect, within-transect permutation tests), Moran's I.
+- **Data audits:** range checks, outliers, `SI + BI = 100` check, compositional-data checks, redundancy, saturation, direction consistency, automatic flags.
+- **Linear gauge charts** by group, for all samples (with bootstrap intervals) and, optionally, per sample.
+- **Reproducibility:** fixed seeds, input SHA-256, versioned calibration JSON, JSON config, `--demo` data, `--selftest`.
 
-```text
-urbanization-soil-nematode-analysis/
-├── README.md
-├── LICENSE
-├── .gitignore
-├── renv.lock                       # R package versions, once generated
-├── requirements.txt                # Python dependencies, once generated
-├── data/
-│   ├── raw/                        # Original data; do not commit restricted data
-│   ├── processed/                  # Cleaned analysis-ready tables
-│   └── example/                    # Optional synthetic/example data
-├── metadata/
-│   ├── data_dictionary.csv
-│   ├── taxon_traits.csv            # Feeding group, c–p value, guild, family
-│   ├── functional_traits.csv       # Trait matrix used for functional diversity
-│   └── NSH_scoring_rules.csv       # Exact scoring thresholds used for NSH
-├── R/
-│   ├── 01_validate_and_prepare_data.R
-│   ├── 02_abundance_and_community_structure.R
-│   ├── 03_taxonomic_diversity.R
-│   ├── 04_functional_diversity.R
-│   ├── 05_nematode_ecological_indices.R
-│   ├── 06_NSH_index.R
-│   ├── 07_NASI_PCA_and_RF_validation.R
-│   ├── 08_univariate_statistics.R
-│   ├── 09_ordination_PERMANOVA_CCA.R
-│   ├── 10_generate_figures_and_tables.R
-│   └── run_all.R
-├── python/
-│   └── correlation_matrix.py
-├── outputs/
-│   ├── tables/
-│   ├── figures/
-│   ├── model_diagnostics/
-│   └── ordination/
-└── docs/
-    ├── data_dictionary.md
-    └── analysis_decisions.md
+## How the index works
+
+1. **Align direction** of each indicator a priori so that higher = more stress  
+   (MI 2–5: −1, SI: −1, FDiv: +1 by default; FDiv/RaoQ direction is a *hypothesis*).
+2. **Score against the reference sites** (0–100):
+   - `reference_z`: `S = 100 · Φ(z / c)`, where `z = (a − median_ref) / σ_ref`,  
+     `σ_ref = max(1.4826·MAD, 0.5·SD)` and `c` = `--z-scale` (default 2).  
+     50 = median reference site; ≈69/84/93 = 1/2/3 reference scale units above it.
+   - `percentile`: empirical percentile in the reference distribution (clipped to 0–100).
+   - `bounded`: min–max on theoretical bounds (e.g. MI 2–5: 2–5, SI: 0–100); no reference needed.
+3. **Aggregate** domain scores with equal weights (one indicator per domain).
+4. **Classify** with default breaks (`reference_z`): 50 / 70 / 85 / 95 → *Reference-like, Low, Moderate, High, Severe*.
+5. **Quantify uncertainty and test** (bootstrap, LOTO, sensitivity, validation statistics).
+
+Imperv, NDVI, soil properties and NSH scores are **never** used to choose indicators, directions or weights. `Urbanization` is used only to define the reference sites and for post-construction evaluation.
+
+## Installation
+
+Python ≥ 3.9.
+
+```bash
+git clone https://github.com/<your-user>/<your-repo>.git
+cd <your-repo>
+pip install pandas numpy scipy matplotlib openpyxl
+```
+
+## Quick start
+
+```bash
+# Run on your data
+python NASI_v3.py --input data.xlsx --output NASI_output
+
+# Try the pipeline on synthetic demonstration data
+python NASI_v3.py --demo --output NASI_demo --sample-gauges
+
+# Use coordinates for spatial autocorrelation (Moran's I)
+python NASI_v3.py --input data.xlsx --output NASI_output --x-column lon --y-column lat
+
+# Use RaoQ instead of FDiv, add an extra domain
+python NASI_v3.py --input data.xlsx --output out \
+  --functional-indicator RaoQ --functional-direction 1 --extra-domain EI:1
 ```
 
 ## Input data
 
-No raw dataset is embedded in the manuscript file used to prepare this documentation. The following table formats are recommended for the repository. Adapt the names to the actual study spreadsheets and document all transformations.
+An Excel (`.xlsx`) or CSV file with one row per sample. Column names are matched case- and punctuation-insensitively.
 
-| File | Recommended contents | Essential fields |
+| Column | Required | Notes |
 |---|---|---|
-| `sample_metadata.csv` | One row per sampling unit | `SampleID`, `Urbanization`, `Transect` |
-| `genus_abundance.csv` | Nematode abundance by sample and genus; long format is recommended | `SampleID`, `Genus`, `Abundance` |
-| `environmental_data.csv` | Environmental and urbanization measurements | `SampleID`, `Veg`, `Imperv`, `NDVI`, `SoilMoisture`, `pH`, `BulkDensity`, `SoilTemperature`, `SOC`, `TN` |
-| `taxon_traits.csv` | Taxonomic and ecological assignments | `Genus` or taxon ID, `Family`, `FeedingGroup`, `cp_value`, `FunctionalGuild` |
-| `functional_traits.csv` | Trait matrix used for functional diversity | Taxon ID plus the exact trait columns used in the analysis |
-| `NSH_scoring_rules.csv` | Scoring direction and class boundaries for NSH components | Index name, score, lower/upper boundary, direction |
+| `MI 2_5` (or `MI`) | yes | Maturity indicator. Use one, never both in the same index. |
+| `SI` | yes | Structure Index. |
+| `FDiv` / `RaoQ` | for Extended | Functional indicator. |
+| `Urbanization` | recommended | Natural, Peri urban, Residential, Urban Core. Defines reference sites. |
+| `Transect` | recommended | Used to stratify bootstrap, LOTO and permutation tests. |
+| `Imperv`, `NDVI` | optional | Post-construction checks only. |
+| `BI`, `EI`, `CI`, `CWM_cp`, `NCR`, `PB`…`PP`, … | optional | Audits and sensitivity scenarios. |
+| coordinates | optional | `--x-column`, `--y-column` for Moran's I. |
 
-Use one stable `SampleID` across every table. `Urbanization` should use the same four labels throughout: `Natural`, `Peri-urban`, `Residential`, and `Urban Core`. `Transect` labels should also be consistent. Missing values, zero abundance, and taxa that lack trait assignments must be handled explicitly rather than silently converted or removed.
+> **Check your formulas.** If `SI + BI = 100` exactly, BI is a mathematical complement of SI and must not be used as an independent indicator. NASI v3 flags this automatically.
 
-## Software and packages
+## Command-line options
 
-The manuscript specifies:
+| Option | Default | Description |
+|---|---|---|
+| `--input`, `--output` | — | Input file and output folder. |
+| `--sheet` | `0` | Excel sheet name or index. |
+| `--id-column` | none | Sample ID column (otherwise row IDs are used). |
+| `--mi-column` | `MI 2_5` | `MI 2_5` or `MI`. |
+| `--functional-indicator` | `FDiv` | `FDiv`, `RaoQ` or `none`. |
+| `--functional-direction` | `1` | A-priori direction (+1/−1) of the functional indicator. |
+| `--extra-domain` | — | `COLUMN:+1` or `COLUMN:-1`; repeatable. Direction is a hypothesis. |
+| `--method` | `reference_z` | `reference_z`, `percentile` or `bounded`. |
+| `--z-scale` | `2.0` | `reference_z` only. |
+| `--reference-column` | `Urbanization` | Column defining reference sites. |
+| `--reference-values` | `Natural` | Comma-separated reference values. |
+| `--min-reference-n` | `6` | Falls back to all samples (with a flag) if fewer reference rows. |
+| `--core-weights` | `0.5,0.5` | Maturity, Structure weights. |
+| `--bounds` | built-in | JSON overriding raw-indicator bounds, e.g. `'{"SI":[0,100]}'`. |
+| `--class-breaks` | by method | Four increasing breaks on the 0–100 scale. |
+| `--bootstrap` | `1000` | Reference-bootstrap replicates (0 disables). |
+| `--permutations` | `4999` | Permutations for trend, within-transect and Moran tests. |
+| `--contrast-low`, `--contrast-high` | `Natural`, `Urban Core` | Groups for AUC/ROC. |
+| `--x-column`, `--y-column` | none | Coordinates for Moran's I. |
+| `--calibration-in` | none | Apply a saved calibration JSON. |
+| `--formats` | `png,pdf` | Figure formats (`png,pdf,svg`). |
+| `--dpi` | `300` | Figure resolution. |
+| `--sample-gauges` | off | One gauge PNG per sample. |
+| `--config` | none | JSON file with any option. |
+| `--seed` | `20261208` | Random seed. |
+| `--demo`, `--selftest`, `--verbose` | — | Demo data, built-in tests, debug logging. |
 
-- **R 4.4** for the main statistical analyses and most figures.
-- **vegan** for Bray–Curtis community analysis, NMDS, PERMANOVA, PERMDISP, and related ordination functions.
-- **ggplot2** for R visualizations.
-- **Python** for the correlation matrix, using **SciPy** and **Matplotlib**.
+## Outputs
 
-The complete package list and exact package versions should be recorded from the final scripts. Once the scripts are finalized, create an `renv.lock` file for R and a pinned `requirements.txt` for Python so that the computational environment can be reconstructed.
-
-## Running the analyses
-
-After the scripts and input files have been added, the recommended execution order is:
-
-1. Place the approved input tables in `data/raw/` and complete the data dictionary.
-2. Add the taxonomic, feeding-group, c–p, functional-trait, and NSH scoring lookup tables to `metadata/`.
-3. Configure file paths and analysis options in the configuration section of the scripts (avoid hard-coded personal computer paths).
-4. Run `R/01_validate_and_prepare_data.R` and inspect the validation report.
-5. Run the R modules in numerical order, followed by `python/correlation_matrix.py` for the correlation figure.
-6. Run `R/run_all.R` only after it has been configured to call the finalized modules in the correct order.
-7. Review model diagnostics, permutation-test outputs, and generated figures before using the results in a manuscript.
-
-Example commands (once the corresponding files are present):
-
-```bash
-Rscript R/01_validate_and_prepare_data.R
-Rscript R/run_all.R
-python python/correlation_matrix.py
+```
+<output>/
+├── NASI_v3_Complete_Analysis.xlsx   # all tables as sheets (25+)
+├── NASI_v3_Report.txt               # audit/results report with automatic flags
+├── NASI_v3_calibration.json         # frozen, versioned calibration
+├── NASI_v3_run_metadata.json        # input hash, versions, flags
+├── NASI_v3_config_used.json         # all options used
+├── Tables_CSV/                      # one CSV per table
+├── Figures/                         # figures (png/pdf)
+└── Gauges/                          # per-sample gauges (with --sample-gauges)
 ```
 
-Do not run the example commands until the script files and their input paths have been added to the repository.
+Main figures:
 
-## Reproducibility and quality control
+| File | Content |
+|---|---|
+| `01_NASI_by_urbanization` | Box plots with samples (marker = transect) |
+| `02_Candidate_indicator_correlations` | Spearman heatmap |
+| `03_Domain_scores_by_urbanization` | Domain scores per group |
+| `04_Sensitivity_scenarios` | Scenario distributions and rank agreement |
+| `05_*_linear_gauge_by_group` | **Linear gauge** by group (median, IQR, samples) |
+| `06_*_linear_gauge_samples_pageN` | **Linear gauge** for all samples with bootstrap interval |
+| `07_*_vs_environment` | NASI vs Imperv / NDVI |
+| `08_ROC_curves` | ROC for the selected contrasts |
+| `09_*_ranked_caterpillar` | Ranked samples with intervals and class bands |
+| `10_*_class_composition` | Class composition per group |
+| `11_Domain_plane` | Maturity vs structure domain scores |
+| `12_AUC_NASI_vs_single_indicators` | Discrimination compared with single indicators |
 
-To make the analysis auditable:
+Key sheets: `NASI_scores`, `Group_tests`, `Pairwise_tests`, `AUC_contrasts`, `AUC_vs_indicators`, `Env_associations`, `Direction_audit`, `Sensitivity_summary`, `Bootstrap_summary`, `LOTO_summary`, `Saturation`, `Domain_correlation`, `Formula_audit`, `Calibration_parameters`.
 
-- Preserve the original raw data and write cleaned data to a separate directory.
-- Never overwrite source data during preprocessing.
-- Record exclusions, missing-data handling, taxonomic harmonization, and trait assignments.
-- Set and document random seeds for NMDS, permutation tests, and machine-learning validation wherever applicable. The manuscript specifies the number of permutations and NMDS `trymax`, but does not state all random seeds.
-- Save model diagnostics and validation metrics as machine-readable tables.
-- Record the PCA centering/scaling choices, PC1 sign convention, and the exact 0–100 NASI transformation.
-- Keep the PCA-based NASI calculation separate from the Random Forest validation workflow.
-- Save package versions and session information with each full analysis run.
-- Generate figures from analysis outputs rather than manually edited values.
+## Applying a saved calibration to new data
 
-## Details that must be confirmed before claiming exact reproduction
+```bash
+python NASI_v3.py --input new_samples.xlsx --output NASI_new \
+  --calibration-in NASI_output/NASI_v3_calibration.json
+```
 
-Several implementation details are not fully specified in the manuscript text and therefore must be recovered from the original analysis scripts, spreadsheets, or authors' records before the repository can guarantee exact numerical reproduction:
+The saved specification (indicators, directions, weights, method, class breaks) is used as-is. Bootstrap, LOTO and sensitivity analyses are skipped because the calibration is frozen. Scores from different datasets are comparable only under the same calibration file.
 
-1. The complete sample-level dataset and the precise number of sampling units.
-2. The complete nematode taxon list and the feeding-group, c–p, and functional-guild lookup tables.
-3. The trait matrix and trait-distance/standardization settings used for FRic, FEve, FDiv, and RaoQ.
-4. The exact formula and parameterization used for TDI and CWMcp.
-5. The six-component NSH scoring thresholds, score direction, and normalization formula.
-6. The PCA centering/scaling settings, PC1 sign convention, and exact 0–100 NASI rescaling formula.
-7. Random Forest settings (including the number of trees, candidate predictors, tuning choices, and exact adaptive five-fold/LOO implementation).
-8. Random seeds and the exact model formulas and contrasts used for all tests.
-9. The complete Python and R package versions.
+## Interpreting the results
 
-These details should be supplied in code or supplementary metadata rather than inferred from the reported results.
+- Scores are **relative to the reference sites**, not absolute soil-health thresholds. Class breaks are provisional conventions.
+- Read the **flags** at the end of the console output and in the report (e.g. `SI + BI = 100`, weak AUC, saturation, spatial autocorrelation, unstable bootstrap).
+- Bootstrap intervals describe uncertainty of the **reference parameters**, not prediction intervals for new sites.
+- Environmental correlations are **same-sample consistency checks**, not independent validation.
+- When AUC confidence intervals include 0.5, discrimination is not statistically supported; report this honestly rather than changing indicator directions.
 
-## Reported reference values
+## Testing
 
-The following values are transcribed from the manuscript and may be used as high-level checks after the original input data and analysis settings are added. They are not substitutes for raw data or validation of the implementation.
+```bash
+python NASI_v3.py --selftest
+```
 
-- NASI mean values: Natural = 25.17; Peri-urban = 24.74; Residential = 36.58; Urban Core = 68.90.
-- NSH values: Natural = 4.12; Peri-urban = 4.04; Residential = 3.90; Urban Core = 3.75.
-- Random Forest OOB R² reported for NASI structural validation: 0.64.
-- Reported permutation importance: RaoQ = 41.52%; CWMcp = 20.58%; MI = 14.96%; SI = 11.52%; BI = 11.42%.
-- Reported external associations: NASI vs. impervious surface cover, Pearson r = 0.60; NASI vs. NDVI, Pearson r = −0.55.
+Runs unit checks of scoring, AUC, BH correction, the trend test and classification, plus an end-to-end demo run, including a check that a frozen calibration reproduces the scores of non-reference samples.
 
-Small differences can arise from software versions, random seeds, data cleaning, and model settings. Any discrepancy should be investigated and documented rather than adjusted manually to match these values.
+## Limitations
 
+- Small samples (e.g. n = 32, 8 reference sites, 2 transects) make reference parameters and all inference uncertain; a random-effects model is not reliable with two transects.
+- FDiv, RaoQ and any extra-domain directions are study-specific hypotheses.
+- Raw taxon-level abundances and c-p/feeding-guild assignments are needed to recompute MI, SI, BI, EI and CI independently.
+- Urbanization co-varies with moisture, temperature, vegetation and substrate; the index cannot establish causation.
+- External validation in independent sites or cities is still required.
+
+## Citation
+
+If you use this code, please cite the repository and the associated paper:
+
+```
+<Author(s)>. <Year>. NASI v3: a reference-condition Nematode Anthropogenic Stress Index. GitHub repository. https://github.com/<your-user>/<your-repo>
+```
+
+## License
+
+Add a license of your choice (e.g. MIT) in a `LICENSE` file.
