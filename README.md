@@ -276,19 +276,3 @@ The following values are transcribed from the manuscript and may be used as high
 
 Small differences can arise from software versions, random seeds, data cleaning, and model settings. Any discrepancy should be investigated and documented rather than adjusted manually to match these values.
 
-## Citation
-
-If you use the code or methods in this repository, cite the associated study using the final bibliographic information when it becomes available:
-
-Afzal, S., Noshadi, A., Ghanem, M. F. S. A., Ahmad, W., & Ashraf, S. *Urbanization acts as an environmental filter reshaping soil nematode traits, functional diversity, and food-web structure*. [Add journal, year, volume, pages, and DOI when finalized.]
-
-Please also cite the original methodological sources for nematode indices, functional diversity metrics, and statistical methods as appropriate.
-
-## Data availability
-
-Add a clear data-availability statement before public release. Only upload raw or processed data when all relevant data owners and co-authors have approved public sharing. If data cannot be shared, provide a contact or access procedure and retain a documented example dataset where possible.
-
-
-## Acknowledgment
-
-This repository documents computational analyses associated with a study of soil nematode communities across an urbanization gradient in Aligarh, India.
