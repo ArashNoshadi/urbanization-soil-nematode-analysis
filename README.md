@@ -2,7 +2,7 @@
 
 A reference-condition, auditable and sensitivity-tested composite index that converts nematode community indicators into a 0–100 **anthropogenic stress score** (higher = greater hypothesised stress), with uncertainty estimates, validation statistics and linear gauge charts.
 
-> **Status:** provisional / exploratory research code. NASI is not a validated universal standard. Read the [Limitations](#limitations) before interpreting results.
+
 
 ---
 
@@ -188,13 +188,7 @@ python NASI_v3.py --selftest
 
 Runs unit checks of scoring, AUC, BH correction, the trend test and classification, plus an end-to-end demo run, including a check that a frozen calibration reproduces the scores of non-reference samples.
 
-## Limitations
 
-- Small samples (e.g. n = 32, 8 reference sites, 2 transects) make reference parameters and all inference uncertain; a random-effects model is not reliable with two transects.
-- FDiv, RaoQ and any extra-domain directions are study-specific hypotheses.
-- Raw taxon-level abundances and c-p/feeding-guild assignments are needed to recompute MI, SI, BI, EI and CI independently.
-- Urbanization co-varies with moisture, temperature, vegetation and substrate; the index cannot establish causation.
-- External validation in independent sites or cities is still required.
 
 ## Citation
 
