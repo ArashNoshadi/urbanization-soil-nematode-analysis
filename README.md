@@ -1,4 +1,4 @@
-# NASI v3 — Nematode Anthropogenic Stress Index
+# NASI  — Nematode Anthropogenic Stress Index
 
 A reference-condition, auditable and sensitivity-tested composite index that converts nematode community indicators into a 0–100 **anthropogenic stress score** (higher = greater hypothesised stress), with uncertainty estimates, validation statistics and linear gauge charts.
 
