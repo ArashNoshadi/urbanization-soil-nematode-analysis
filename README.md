@@ -288,9 +288,6 @@ Please also cite the original methodological sources for nematode indices, funct
 
 Add a clear data-availability statement before public release. Only upload raw or processed data when all relevant data owners and co-authors have approved public sharing. If data cannot be shared, provide a contact or access procedure and retain a documented example dataset where possible.
 
-## License
-
-A license has not been specified in the manuscript. Add a `LICENSE` file only after the repository owner and co-authors have agreed on the license and confirmed the right to distribute the code. Data and manuscript text may require separate terms from the software code.
 
 ## Acknowledgment
 
