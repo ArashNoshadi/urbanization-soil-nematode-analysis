@@ -18,7 +18,6 @@ A reference-condition, auditable and sensitivity-tested composite index that con
 - [Applying a saved calibration to new data](#applying-a-saved-calibration-to-new-data)
 - [Interpreting the results](#interpreting-the-results)
 - [Testing](#testing)
-- [Limitations](#limitations)
 - [Citation](#citation)
 - [License](#license)
 
