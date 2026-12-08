@@ -198,11 +198,8 @@ Runs unit checks of scoring, AUC, BH correction, the trend test and classificati
 
 ## Citation
 
-If you use this code, please cite the repository and the associated paper:
 
-```
-<Author(s)>. <Year>. NASI v3: a reference-condition Nematode Anthropogenic Stress Index. GitHub repository. https://github.com/<your-user>/<your-repo>
-```
+
 
 ## License
 
